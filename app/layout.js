@@ -1,5 +1,6 @@
 import './globals.css';
 import {Inter,Space_Mono} from 'next/font/google';
+import {Analytics} from '@vercel/analytics/next';
 import CartProvider from '../components/CartProvider';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
@@ -12,5 +13,5 @@ const ld={'@context':'https://schema.org','@type':'LocalBusiness',name:'Al Qamar
 export default function Root({children}){
  return <html lang="en"><body className={`${sans.variable} ${mono.variable}`}><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(ld)}}/>
  <CartProvider><Header/><main>{children}</main><Footer/>
- <a className="wa" href={`https://wa.me/${process.env.NEXT_PUBLIC_WHATSAPP||''}`}>WhatsApp us</a></CartProvider></body></html>;
+ <a className="wa" href={`https://wa.me/${process.env.NEXT_PUBLIC_WHATSAPP||''}`}>WhatsApp us</a></CartProvider><Analytics/></body></html>;
 }
