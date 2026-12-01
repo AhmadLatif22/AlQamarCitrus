@@ -3,8 +3,8 @@ import Link from 'next/link';
 import {useEffect,useState} from 'react';
 import {useCart} from '../../components/CartProvider';
 import {rs} from '../../lib/supabase';
-const CITIES=['Abbottabad','Attock','Bahawalnagar','Bahawalpur','Bhakkar','Chakwal','Chiniot','Dera Ghazi Khan','Dera Ismail Khan','Faisalabad','Gujranwala','Gujrat','Hafizabad','Hyderabad','Islamabad','Jhang','Jhelum','Karachi','Kasur','Khanewal','Khushab','Kohat','Lahore','Larkana','Layyah','Mandi Bahauddin','Mardan','Mianwali','Mirpur','Multan','Muzaffargarh','Nankana Sahib','Narowal','Okara','Pakpattan','Peshawar','Quetta','Rahim Yar Khan','Rawalpindi','Sahiwal','Sargodha','Sheikhupura','Sialkot','Sukkur','Toba Tek Singh','Vehari','Wah Cantt','Other'];
-const E={email:'',first:'',last:'',address:'',city:'',postal:'',phone:'',notes:''};
+import {CITIES} from '../../lib/cities';
+const E={email:'',first:'',last:'',address:'',city:'',otherCity:'',postal:'',phone:'',notes:''};
 function F({label,err,children}){return <><div className={'fld'+(err?' err':'')}><label>{label}</label>{children}</div>{err&&<p className="ferr">{err}</p>}</>}
 export default function Cart(){
  const {items,setQty,clear,total}=useCart();
@@ -17,12 +17,12 @@ export default function Cart(){
   if(!/^\S+@\S+\.\S+$/.test(f.email))v.email='Enter a valid email address';
   if(!f.first.trim())v.first='Enter your first name';
   if(!f.address.trim())v.address='Enter your delivery address';
-  if(!f.city)v.city='Please select city from dropdown';
+  if(!f.city)v.city='Please select city from dropdown';else if(f.city==='Other'&&!f.otherCity.trim())v.other='Enter your city name';
   if(!/^\d{9,10}$/.test(digits))v.phone='Enter a valid mobile number, e.g. 3XX XXXXXXX';
   setErrs(v);if(Object.keys(v).length)return;
   setBusy(true);
-  try{if(save)localStorage.setItem('aqc_info',JSON.stringify({email:f.email,first:f.first,last:f.last,address:f.address,city:f.city,postal:f.postal,phone:f.phone}));else localStorage.removeItem('aqc_info')}catch{}
-  const r=await fetch('/api/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:`${f.first} ${f.last}`.trim(),email:f.email,phone:'+92'+digits,city:f.city,address:f.address+(f.postal?`, ${f.postal}`:''),notes:f.notes,items:items.map(i=>({id:i.id,qty:i.qty}))})});
+  try{if(save)localStorage.setItem('aqc_info',JSON.stringify({email:f.email,first:f.first,last:f.last,address:f.address,city:f.city,otherCity:f.otherCity,postal:f.postal,phone:f.phone}));else localStorage.removeItem('aqc_info')}catch{}
+  const r=await fetch('/api/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:`${f.first} ${f.last}`.trim(),email:f.email,phone:'+92'+digits,city:f.city==='Other'?f.otherCity.trim():f.city,address:f.address+(f.postal?`, ${f.postal}`:''),notes:f.notes,items:items.map(i=>({id:i.id,qty:i.qty}))})});
   const d=await r.json().catch(()=>({}));
   if(!r.ok){setErr('Could not place order. Please try again.');setBusy(false);return}
   clear();setDone(d.order_no);
@@ -38,6 +38,7 @@ export default function Cart(){
  <div className="g2"><div><F label="First name" err={errs.first}><input value={f.first} onChange={set('first')} autoComplete="given-name"/></F></div><div><F label="Last name"><input value={f.last} onChange={set('last')} autoComplete="family-name"/></F></div></div>
  <F label="Address" err={errs.address}><input value={f.address} onChange={set('address')} autoComplete="street-address" placeholder="House no, street, area"/></F>
  <div className="g2"><div><F label="City" err={errs.city}><select value={f.city} onChange={set('city')}><option value="">Select city from dropdown</option>{CITIES.map(c=><option key={c}>{c}</option>)}</select></F></div><div><F label="Postal code (optional)"><input value={f.postal} onChange={set('postal')} inputMode="numeric"/></F></div></div>
+ {f.city==='Other'&&<F label="Your city" err={errs.other}><input value={f.otherCity} onChange={set('otherCity')} placeholder="Type your city name"/></F>}
  <F label="Phone" err={errs.phone}><div className="ph2"><span>🇵🇰 +92</span><input type="tel" value={f.phone} onChange={set('phone')} placeholder="3XX XXXXXXX" autoComplete="tel-national"/></div></F>
  <F label="Order notes (optional)"><input value={f.notes} onChange={set('notes')} placeholder="Landmark, delivery time, etc."/></F>
  <label className="chk"><input type="checkbox" checked={save} onChange={e=>setSave(e.target.checked)}/>Save this information for next time</label>
