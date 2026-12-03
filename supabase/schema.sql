@@ -31,5 +31,10 @@ drop policy if exists "public img" on storage.objects;
 drop policy if exists "admin img" on storage.objects;
 create policy "public img" on storage.objects for select using(bucket_id='products');
 create policy "admin img" on storage.objects for all using(bucket_id='products' and is_admin()) with check(bucket_id='products' and is_admin());
+create table if not exists store_settings(id int primary key default 1 check(id=1),seller_name text,seller_address text,seller_phone text,seller_email text,seller_tax_id text,receipt_note text);
+alter table store_settings enable row level security;
+drop policy if exists "admin settings" on store_settings;
+create policy "admin settings" on store_settings for all using(is_admin()) with check(is_admin());
+insert into store_settings(id,seller_name,seller_address) values(1,'Al Qamar Citrus','Sargodha, Punjab, Pakistan') on conflict (id) do nothing;
 -- Make yourself admin (use the SAME email as your Supabase Auth user):
 insert into admins values('ahmadlatifxss@gmail.com') on conflict do nothing;
